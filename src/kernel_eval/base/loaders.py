@@ -136,6 +136,36 @@ class GoldenLoaderBase(ABC):
         """
         pass
 
+    def get_oracle_function(self, task_id: str, required: bool = False) -> Optional[Callable]:
+        """获取可选的 oracle 钩子（dtype-agnostic 的 fp64 真值实现）。
+
+        基类默认不提供钩子，返回 None，evaluator 回退到用 golden 本身作 oracle。
+        评测集若支持 ``<golden>_oracle`` 钩子（如 CANN），在子类中覆盖此方法。
+
+        Args:
+            task_id: 任务标识
+            required: 为 True 时缺失则抛 AttributeError；基类无钩子可抛，故忽略
+
+        Returns:
+            Optional[Callable]: oracle 函数，或 None
+        """
+        return None
+
+    def get_bench_function(self, task_id: str, required: bool = False) -> Optional[Callable]:
+        """获取可选的 bench 钩子（同精度参考实现，即 checker 的 b）。
+
+        基类默认不提供钩子，返回 None，evaluator 回退到用 golden 本身作同精度参考。
+        评测集若支持 ``<golden>_bench`` 钩子（如 CANN），在子类中覆盖此方法。
+
+        Args:
+            task_id: 任务标识
+            required: 为 True 时缺失则抛 AttributeError；基类无钩子可抛，故忽略
+
+        Returns:
+            Optional[Callable]: bench 函数，或 None
+        """
+        return None
+
     @abstractmethod
     def get_input_function(self, task_id: str) -> Optional[Callable]:
         """获取输入生成函数（可选）
